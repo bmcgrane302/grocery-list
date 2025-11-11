@@ -2,25 +2,33 @@ import express, { Request, Response } from 'express';
 import dotenv from 'dotenv';
 import { pool } from './db.js';
 import { redisClient, connectRedis } from './redisClient.js';
+import { login } from './auth.js';
+import { authMiddleware } from "./middleware/authMiddleware.js";
+
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
+
+app.use(express.json());
+
+
+app.post('/login', login)
 
 app.get('/health', (req: Request, res: Response) => {
   res.send({ status: 'ok' });
 });
 
-app.get('/users', async (req: Request, res: Response) => {
+app.get('/users', authMiddleware, async (req: Request, res: Response) => {
   try {
     const cached = await redisClient.get('users');
     if (cached) {
       console.log('Serving from Redis cache');
       return res.json(JSON.parse(cached));
     }
-    
+
     const result = await pool.query('SELECT id, username, role FROM users');
     await redisClient.setEx("users", 60, JSON.stringify(result.rows));
     console.log('Serving from Postgres DB');
