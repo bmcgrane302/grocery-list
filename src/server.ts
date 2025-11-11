@@ -1,0 +1,44 @@
+import express, { Request, Response } from 'express';
+import dotenv from 'dotenv';
+import { pool } from './db.js';
+import { redisClient, connectRedis } from './redisClient.js';
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+
+app.get('/health', (req: Request, res: Response) => {
+  res.send({ status: 'ok' });
+});
+
+app.get('/users', async (req: Request, res: Response) => {
+  try {
+    const cached = await redisClient.get('users');
+    if (cached) {
+      console.log('Serving from Redis cache');
+      return res.json(JSON.parse(cached));
+    }
+    
+    const result = await pool.query('SELECT id, username, role FROM users');
+    await redisClient.setEx("users", 60, JSON.stringify(result.rows));
+    console.log('Serving from Postgres DB');
+    res.json(result.rows);
+  } catch (err) {
+    console.error('Error fetching users:', err);
+    res.status(500).json({ error: "Database query failed" });
+  }
+});
+
+
+(async () => {
+  try {
+    await connectRedis();
+    console.log("Starting Grocery List API...");
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  } catch (err) {
+    console.error("Failed to connect to Redis:", err);
+    process.exit(1);
+  }
+})();
