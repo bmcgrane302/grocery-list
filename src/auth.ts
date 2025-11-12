@@ -29,7 +29,7 @@ export const login = async (req: Request, res: Response) => {
 
     const user = result.rows[0];
     const validPassword = await bcrypt.compare(password, user.password_hash);
-  
+
     if (!validPassword) {
       return res.status(401).json({ error: 'Invalid credentials' });
     };
@@ -40,7 +40,7 @@ export const login = async (req: Request, res: Response) => {
       { expiresIn: JWT_EXPIRES_IN } as jwt.SignOptions
     );
 
-    await redisClient.setEx(`session:${user.id}`, 3600, token);
+    await redisClient.set(`session:${user.id}`, token, { EX: 3600 });
 
     res.json({ token });
 

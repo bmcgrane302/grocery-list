@@ -30,7 +30,7 @@ app.get('/users', authMiddleware, async (req: Request, res: Response) => {
     }
 
     const result = await pool.query('SELECT id, username, role FROM users');
-    await redisClient.setEx("users", 60, JSON.stringify(result.rows));
+    await redisClient.set("users", JSON.stringify(result.rows), { EX: 60 });
     console.log('Serving from Postgres DB');
     res.json(result.rows);
   } catch (err) {

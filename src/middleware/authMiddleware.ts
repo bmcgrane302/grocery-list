@@ -11,7 +11,7 @@ export interface AuthenticatonRequest extends Request {
 
 export const authMiddleware = async (req: AuthenticatonRequest, res: Response, next: NextFunction) => {
   try {
- const authHeader = req.headers.authorization;
+    const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({ error: "Missing or invalid token" });
@@ -30,7 +30,8 @@ export const authMiddleware = async (req: AuthenticatonRequest, res: Response, n
 
     next();
 
-  } catch (error) {
-
+  } catch (err) {
+    console.error("Auth middleware error:", err);
+    return res.status(401).json({ error: "Invalid or expired token" });
   }
 }
