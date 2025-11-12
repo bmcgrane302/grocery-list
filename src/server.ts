@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import { pool } from './db.js';
 import { redisClient, connectRedis } from './redisClient.js';
 import { login } from './auth.js';
+import { logout } from './routes/logout.js'
 import { authMiddleware } from "./middleware/authMiddleware.js";
 
 
@@ -15,11 +16,13 @@ const PORT = Number(process.env.PORT) || 3000;
 app.use(express.json());
 
 
-app.post('/login', login)
+app.post('/login', login);
 
 app.get('/health', (req: Request, res: Response) => {
   res.send({ status: 'ok' });
 });
+
+app.post('/logout', authMiddleware, logout);
 
 app.get('/users', authMiddleware, async (req: Request, res: Response) => {
   try {

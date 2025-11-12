@@ -5,11 +5,11 @@ import { redisClient } from '../redisClient.js';
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
 
-export interface AuthenticatonRequest extends Request {
+export interface AuthenticatedRequest extends Request {
   user?: JwtPayload | string;
 }
 
-export const authMiddleware = async (req: AuthenticatonRequest, res: Response, next: NextFunction) => {
+export const authMiddleware = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     const authHeader = req.headers.authorization;
 
