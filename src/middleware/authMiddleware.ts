@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt, { JwtPayload } from 'jsonwebtoken';
-import { redisClient } from '../redisClient.js';
+import { redisClient } from '../db/redisClient.js';
 
 
 const JWT_SECRET = process.env.JWT_SECRET as string;

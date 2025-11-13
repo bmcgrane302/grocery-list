@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { redisClient } from '../redisClient.js';
-import { AuthenticatedRequest } from "../middleware/authMiddleware.js";
+import { redisClient } from '../../db/redisClient.js';
+import { AuthenticatedRequest } from "../../middleware/authMiddleware.js";
 
 
 export const logout = async (req: AuthenticatedRequest, res: Response) => {

@@ -1,8 +1,8 @@
 import bcrypt from "bcryptjs";
 import jwt from 'jsonwebtoken';
 import { Request, Response } from 'express';
-import { pool } from './db.js';
-import { redisClient } from './redisClient.js';
+import { pool } from '../../db/db.js';
+import { redisClient } from '../../db/redisClient.js';
 
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
